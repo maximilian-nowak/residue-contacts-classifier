@@ -1,5 +1,5 @@
 {
-  "dssp_file": "/opt/homebrew/bin/mkdssp",
+  "dssp_file": "dssp-2.3.0/mkdssp",
   "rama_file": "classification_ring/ramachandran.dat",
   "atchley_file": "classification_ring/atchley.tsv",
   "distance_threshold": 3.5,
