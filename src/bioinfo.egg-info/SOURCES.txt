@@ -1,0 +1,8 @@
+README.md
+setup.py
+src/bioinfo/__init__.py
+src/bioinfo/feature_extraction.py
+src/bioinfo.egg-info/PKG-INFO
+src/bioinfo.egg-info/SOURCES.txt
+src/bioinfo.egg-info/dependency_links.txt
+src/bioinfo.egg-info/top_level.txt
