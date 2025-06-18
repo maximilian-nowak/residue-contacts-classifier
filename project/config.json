@@ -1,9 +1,0 @@
-{
-    "use_pca": true,
-    "n_pca_components": 10,
-    "feature_dir": "/Users/ludwigbayer/Desktop/Structural Bioinformatics/final_project_bioinformatics/features_ring",
-    "model_path": "/Users/ludwigbayer/Desktop/Structural Bioinformatics/final_project_bioinformatics/models/contact_classifier.pkl",
-    "selected_classes": null,
-    "balance_method": "downsample"
-  }
-  

@@ -1,0 +1,8 @@
+{
+    "use_pca": true,
+    "n_pca_components": 10,
+    "feature_dir": "features_ring",
+    "models_dir": "models",
+    "selected_classes": null,
+    "balance_method": "downsample"
+}
