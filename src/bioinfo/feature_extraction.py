@@ -288,47 +288,43 @@ def calc_3di(pdb_file, out_dir='output_3di'):
     
     return df
 
+def extract_features(pdb_file):
+    # step 1: calculate features
+    df_features = calc_features(f'{pdb_file}')
+    df_features.drop(['s_up', 's_down', 's_ss3', 't_up', 't_down', 't_ss3'], axis=1, inplace=True)
+    df_3di = calc_3di(f'{pdb_file}')
 
-def compute_r_contact_features(df: pd.DataFrame, inplace: bool = False) -> pd.DataFrame:
-    """
-    Given a DataFrame this method adds
-        - binary flag for matching helix-helix or sheets-sheets bonds
-    """
-    if not inplace: df = df.copy()
-    
-    # compute flag for secondary structure pair
-    ss_map = {'loop': 0, 'sheet': 1, 'helix': 1}
-    def ss_class(ss8: str) -> int:
-        if ss8 in {'H', 'G', 'I'}: return ss_map['helix']
-        if ss8 in {'E', 'B'}: return ss_map['sheet']
-        return ss_map['loop']
-    
-    df['_s_class'] = df['s_ss8'].map(ss_class)
-    df['_t_class'] = df['t_ss8'].map(ss_class)
-    df['ss_pair'] = (df['_s_class'] == df['_t_class']) * df['_s_class']
-    
-    # deconstruct angles into 2d sine and cosine parts
-    for aa in ['s','t']:
-        for angle in ['phi','psi']:
-            col = f"{aa}_{angle}"
-            df[f"{col}_sin"] = np.sin(df[col])
-            df[f"{col}_cos"] = np.cos(df[col])
+    # step 2: merge 3di features of source residue
+    df_merged = df_features.merge(
+        df_3di[['resi', '3di_state', '3di_letter']],
+        how='left',
+        left_on='s_resi',
+        right_on='resi'
+    )
+    # drop foreign key after merging and add prefix
+    df_merged.drop('resi', axis=1, inplace=True)
+    df_merged.rename(columns={'3di_state' : 's_3di_state',
+                            '3di_letter': 's_3di_letter'},
+                    inplace=True)
 
-    # compute sequence separation and rsa delta
-    df['seq_sep'] = (df['s_resi'].astype(int) - df['t_resi'].astype(int)).abs()
-    df['delta_rsa'] = (df['s_rsa'] - df['t_rsa']).astype(float)
-    
-    # compute 3di score
-    all_letters = pd.concat([df["s_3di_letter"], df["t_3di_letter"]])
-    freq = all_letters.value_counts(normalize=True).sort_index()
-    scores = freq.apply(lambda x: -np.log(x))  # give more importance to rare letters
+    # step 3: merge 3di features of target residue
+    df_merged = df_merged.merge(
+        df_3di[['resi', '3di_state', '3di_letter']],
+        how='left',
+        left_on='t_resi',
+        right_on='resi'
+    )
+    # drop foreign key after merging and add prefix
+    df_merged.drop('resi', axis=1, inplace=True)
+    df = df_merged.rename(columns={'3di_state' : 't_3di_state',
+                            '3di_letter': 't_3di_letter'})
 
-    df["s_3di_score"] = df["s_3di_letter"].map(scores)
-    df["t_3di_score"] = df["t_3di_letter"].map(scores)
-
-    # clean up
-    df.drop(['_s_class', '_t_class'], axis=1, inplace=True)
-    df.drop(["s_phi", "s_psi", "t_phi", "t_psi"], axis=1, inplace=True)
-    df.drop(["s_3di_letter", "t_3di_letter"], axis=1, inplace=True)
+    # recode dtypes
+    df = df.astype({
+        's_a1': 'float64', 's_a2': 'float64', 's_a3': 'float64', 's_a4': 'float64', 's_a5': 'float64',
+        't_a1': 'float64', 't_a2': 'float64', 't_a3': 'float64', 't_a4': 'float64', 't_a5': 'float64'
+    })
     
-    if not inplace: return df
+    return df
+    
+    

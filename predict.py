@@ -63,7 +63,7 @@ def main():
            'seq_sep', 'seq_offset', 'delta_rsa', 's_3di_score', 't_3di_score']]
 
     # load model
-    with open(os.path.join(config["models_dir"], 'pred_model.pkl'), 'rb') as f:
+    with open(os.path.join(config["models_dir"], 'clf_model.pkl'), 'rb') as f:
         model = pickle.load(f)
 
     # make predictions
