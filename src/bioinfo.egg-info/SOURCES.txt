@@ -1,7 +1,11 @@
 README.md
 setup.py
 src/bioinfo/__init__.py
+src/bioinfo/data_utils.py
+src/bioinfo/feature_engineering.py
 src/bioinfo/feature_extraction.py
+src/bioinfo/foldseek_extract_pdb_features.py
+src/bioinfo/predictor_model.py
 src/bioinfo.egg-info/PKG-INFO
 src/bioinfo.egg-info/SOURCES.txt
 src/bioinfo.egg-info/dependency_links.txt

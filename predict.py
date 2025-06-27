@@ -12,7 +12,6 @@ Arguments:
     --output    Optional path to save prediction results (default: output_preds)
 """
 
-
 import os
 import sys
 import json
@@ -21,7 +20,7 @@ import argparse
 
 from bioinfo.feature_engineering import compute_r_contact_features
 from bioinfo.feature_extraction import extract_features
-from bioinfo.predictor import InteractionTypePredictor
+from bioinfo.predictor_model import InteractionTypePredictor
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -29,7 +28,7 @@ def parse_args():
         description='Run prediction on a given PDB file.'
     )
     parser.add_argument('pdb_file', type=str, help='Path to the input PDB file')
-    parser.add_argument('--output', '-o', type=str, default='output_preds',
+    parser.add_argument('--output', '-o', type=str, default=None,
                         help='Optional path to save prediction results')
     return parser.parse_args()
 
@@ -46,6 +45,9 @@ def main():
     with open("config/config.json") as f:
         config = json.load(f)
 
+    if not args.output:
+        args.output = config['output_dir']
+        
     # feature extraction
     print(f"Extracting features from PDB file: {args.pdb_file}")
     df = extract_features(args.pdb_file)
@@ -63,22 +65,27 @@ def main():
            'seq_sep', 'seq_offset', 'delta_rsa', 's_3di_score', 't_3di_score']]
 
     # load model
-    with open(os.path.join(config["models_dir"], 'clf_model.pkl'), 'rb') as f:
+    with open(config["model_path"], 'rb') as f:
         model = pickle.load(f)
 
     # make predictions
     y_preds, y_probas = model.predict(X)
-
+    
     # output results
     df = df.assign(Interaction=y_preds, Score=y_probas)
     pdb_id = os.path.splitext(os.path.basename(args.pdb_file))[0]
-    os.makedirs(args.output, exist_ok=True)
+
+    # check if output directory exists or create it
+    if not os.path.exists(args.output):
+        os.makedirs(args.output)
+        print(f"Created output directory: {args.output}")
+
+    # save to file
     output_file = os.path.join(args.output, f"{pdb_id}_predictions.tsv")
     df.to_csv(output_file, sep="\t", index=False)
-
+    
     print(df)
-    print("Prediction finished.")
-    print(f"File saved to '{output_file}'")
+    print(f"Prediction results saved to: {output_file}")
 
 
 if __name__ == '__main__':

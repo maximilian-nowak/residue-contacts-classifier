@@ -15,12 +15,13 @@ import pandas as pd
 import torch
 from Bio.SeqUtils import seq1
 
+import os
 from Bio.PDB import FastMMCIFParser, is_aa
 from . import foldseek_extract_pdb_features
 
 
 
-def calc_features(pdb_file, conf_file=None, out_dir='output_features'):    
+def calc_features(pdb_file, conf_file=False, write_to_file=True, out_dir='output_features'):    
     """
     Calculate inter-residue contacts and feature annotations from a PDB/mmCIF file,
     then save the results as a TSV.
@@ -175,8 +176,10 @@ def calc_features(pdb_file, conf_file=None, out_dir='output_features'):
                                      's_ch', 's_resi', 's_ins', 's_resn', 's_ss8', 's_rsa', 's_up', 's_down', 's_phi', 's_psi', 's_ss3', 's_a1', 's_a2', 's_a3', 's_a4', 's_a5',
                                      't_ch', 't_resi', 't_ins', 't_resn', 't_ss8', 't_rsa', 't_up', 't_down', 't_phi', 't_psi', 't_ss3', 't_a1', 't_a2', 't_a3', 't_a4', 't_a5']).round(3)
 
-
-    df.to_csv("{}/{}.tsv".format(out_dir, pdb_id), sep="\t", index=False)
+    if write_to_file:
+        if not os.path.exists(out_dir):
+            os.makedirs(out_dir)
+        df.to_csv("{}/{}.tsv".format(out_dir, pdb_id), sep="\t", index=False)
     
     return df
 
@@ -212,7 +215,7 @@ def discretize(centroids, x):
     return np.argmin(foldseek_extract_pdb_features.distance_matrix(x, centroids), axis=1)
 
 
-def calc_3di(pdb_file, out_dir='output_3di'):
+def calc_3di(pdb_file, write_to_file=False, out_dir='output_3di'):
     """
     Compute 3D interaction (3DI) features from a PDB/mmCIF file
     and save the results to disk.
@@ -248,7 +251,7 @@ def calc_3di(pdb_file, out_dir='output_3di'):
     logging.info("{} processing".format(pdb_id))
 
     # Load model parameters
-    encoder = torch.load('{}/encoder.pt'.format(model_dir))
+    encoder = torch.load('{}/encoder.pt'.format(model_dir),  weights_only=False)
     centroids = np.loadtxt('{}/states.txt'.format(model_dir))
     encoder.eval()
 
@@ -278,13 +281,15 @@ def calc_3di(pdb_file, out_dir='output_3di'):
                 data.append((pdb_id, chain.id, *residues[i].id[1:], seq1(residues[i].get_resname()), state, LETTERS[state],
                       *feat[i]))
 
-    # Create a DataFrame and save to file
+    # create a DataFrame and save to file
     df = pd.DataFrame(data, columns=['pdb_id', 'ch', 'resi', 'ins', 'resn', '3di_state', '3di_letter',
                                      'cos_phi_12', 'cos_phi_34', 'cos_phi_15', 'cos_phi_35',
                                      'cos_phi_14', 'cos_phi_23', 'cos_phi_13', 'd', 'seq_dist', 'log_dist'])
 
-    df.to_csv("{}/{}.tsv".format(out_dir, pdb_id), sep="\t", index=False)
-    
+    if write_to_file:
+        if not os.path.exists(out_dir):
+            os.makedirs(out_dir)
+        df.to_csv("{}/{}.tsv".format(out_dir, pdb_id), sep="\t", index=False)
     
     return df
 

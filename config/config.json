@@ -1,8 +1,9 @@
 {
     "use_pca": true,
-    "n_pca_components": 10,
+    "n_pca_components": 5,
     "feature_dir": "features_ring",
-    "models_dir": "models",
+    "model_path": "models/clf_model.pkl",
+    "output_dir": "output",
     "selected_classes": null,
     "balance_method": "downsample"
 }
