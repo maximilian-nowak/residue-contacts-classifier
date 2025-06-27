@@ -21,7 +21,7 @@ from . import foldseek_extract_pdb_features
 
 
 
-def calc_features(pdb_file, conf_file=False, write_to_file=True, out_dir='output_features'):    
+def calc_features(pdb_file, conf_file=None, write_to_file=True, out_dir='output_features'):    
     """
     Calculate inter-residue contacts and feature annotations from a PDB/mmCIF file,
     then save the results as a TSV.
