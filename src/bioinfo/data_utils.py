@@ -5,27 +5,23 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from sklearn.utils import resample
 
-def balance_dataframe(df, label_column="Interaction", method="downsample", random_state=42, inplace=False):
+def balance_dataframe(df, label_column="Interaction", method="downsample", inplace=False, random_state=42):
     """
     Balance a DataFrame by class using upsampling or downsampling.
 
     Parameters:
         df (pd.DataFrame): Input DataFrame.
-        label_column (str): Column name containing class labels.
-        method (str): 'downsample' or 'upsample'. Determines the balancing strategy.
-        random_state (int): Random seed for reproducibility.
-        inplace (bool): If True, modify the input DataFrame in place. Otherwise, return a new one.
+        label_column (str): Name of the target column.
+        method (str): 'downsample' or 'upsample'.
+        random_state (int): Seed for reproducibility.
 
     Returns:
-        pd.DataFrame: Balanced DataFrame (unless inplace=True).
+        pd.DataFrame: Balanced and shuffled DataFrame.
     """
     if method not in {"downsample", "upsample"}:
         raise ValueError("Invalid method. Use 'downsample' or 'upsample'.")
 
-    if label_column not in df.columns:
-        raise ValueError(f"Label column '{label_column}' not found in DataFrame.")
-
-    grouped = [group for _, group in df.groupby(label_column)]
+    grouped = [df.groupby(label_column).get_group(label) for label in df[label_column].unique()]
 
     if method == "downsample":
         target_size = min(len(group) for group in grouped)
