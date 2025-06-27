@@ -4,18 +4,21 @@ This project predicts the contact types given a protein structure derived from p
 
 ## Project Structure
 
-| File                         | Purpose                                                    |
-| ---------------------------- | ---------------------------------------------------------- |
-| `train_model.py`             | Trains a RandomForest model on contact feature data        |
-| `predict_contacts_manual.py` | Applies the trained model to new data (manual PCA/Scaling) |
-| `config.json`                | Configuration for training parameters and data paths       |
-| `requirements.txt`           | Python dependencies required to run the project            |
+| Files / Folder               | Purpose                                                       |
+| ---------------------------- | ------------------------------------------------------------- |
+| `config/`                    | Contains config file for training parameters and data paths   |
+| `models/`                    | Where the classifier models are stored                        |
+| `notebooks/`                 | Contains notebook for training and data analysis              |
+| `old_stuff/`                 | Old notebooks from test phase. Included for the curious eyes  |
+| `src/`                       | Python modules the the entire training pipeline               |
+| `requirements.txt`           | Python dependencies required to run the project               |
+| `predict.py`                 | Predictor script                                              |
 
 ---
 
 ## Setup
 
-Recomended workflow:
+Recommended workflow:
 
 1. Create and activate conda environment
 ```bash
