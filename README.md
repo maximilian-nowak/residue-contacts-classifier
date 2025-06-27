@@ -79,7 +79,7 @@ This notebook includes the entire training pipeline:
 
 ---
 
-##  Make Predictions on New Data
+##  Make Predictions on new pdb file
 
 ```bash
 python predict.py --help\
